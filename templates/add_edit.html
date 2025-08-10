@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block main %}
+<div class="container">
+  <a href="{% url 'home' %}" class="btn btn-link">&larr; Back</a>
+  <h1>{{ action }} Recipe</h1>
+
+  <form id="recipeForm" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="mb-3">
+      <label class="form-label">Title</label>
+      <input id="title" name="title" class="form-control" required value="{{ recipe.title|default_if_none:'' }}">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Description</label>
+      <textarea id="description" name="description" class="form-control">{{ recipe.description|default_if_none:'' }}</textarea>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Image</label>
+      <input id="image" name="image" type="file" class="form-control" accept="image/*">
+      <div id="imagePreview" class="mt-2" {% if recipe.image %}style="display:block;"{% else %}style="display:none;"{% endif %}>
+        {% if recipe.image %}
+          <img id="previewImg" src="{{ recipe.image.url }}" class="img-thumbnail" style="max-height: 200px;">
+        {% else %}
+          <img id="previewImg" class="img-thumbnail" style="max-height: 200px;">
+        {% endif %}
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Ingredients (one per line)</label>
+      <textarea id="ingredients" name="ingredients" class="form-control" rows="4" required>{{ recipe.ingredients|default_if_none:'' }}</textarea>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Instructions</label>
+      <textarea id="instructions" name="instructions" class="form-control" rows="6" required>{{ recipe.instructions|default_if_none:'' }}</textarea>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Category</label>
+      <select id="category" name="category" class="form-select" required>
+        <option value="">Select Category</option>
+        {% for category in categories %}
+          <option value="{{ category.id }}"
+            {% if recipe.category and recipe.category.id == category.id %}selected{% endif %}>
+            {{ category.name }}
+          </option>
+        {% endfor %}
+        <option value="veg" {% if recipe.category and recipe.category.name == "veg" %}selected{% endif %}>Veg</option>
+        <option value="nonveg" {% if recipe.category and recipe.category.name == "nonveg" %}selected{% endif %}>Non-Veg</option>
+        <option value="dessert" {% if recipe.category and recipe.category.name == "dessert" %}selected{% endif %}>Dessert</option>
+        <option value="snacks" {% if recipe.category and recipe.category.name == "snacks" %}selected{% endif %}>Snacks</option>
+        <option value="south indian" {% if recipe.category and recipe.category.name == "south indian" %}selected{% endif %}>South Indian</option>
+        <option value="drinks" {% if recipe.category and recipe.category.name == "drinks" %}selected{% endif %}>Drinks</option>
+        <option value="others" {% if recipe.category and recipe.category.name == "others" %}selected{% endif %}>Others</option>
+      </select>
+    </div>
+
+    <button class="btn btn-primary" type="submit">{{ action }}</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main.js' %}"></script>
+<script>
+  // Image preview
+  document.getElementById('image').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById('previewImg').src = e.target.result;
+        document.getElementById('imagePreview').style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+</script>
+{% endblock %}

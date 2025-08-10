@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block main %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-4 shadow p-4 mx-auto rounded">
+            <h1 class="text-center">Register</h1>
+
+            {% if errmsg %}
+            <div class="alert alert-danger">
+                {{ errmsg }}
+            </div>
+            {% endif %}
+
+            {% if success %}
+            <div class="alert alert-success">
+                {{ success }}
+            </div>
+            {% endif %}
+
+            <form method="POST" action="/register/">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text" class="form-control" id="username" name="uname" placeholder="Enter username" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" name="umail" placeholder="Enter email" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password1" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password1" name="upass" placeholder="Enter password" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password2" class="form-label">Confirm Password</label>
+                    <input type="password" class="form-control" id="password2" name="ucpass" placeholder="Confirm password" required>
+                </div>
+
+                <div class="mb-3 text-center">
+                    <button type="submit" class="btn btn-dark w-100">Register</button>
+                </div>
+                
+                <div class="text-center">
+                    <a href="/login/" class="text-decoration-none me-3">Already have an account? Login here</a>
+                </div>
+            </form>
+        </div>
+    </div>      
+</div>
+{% endblock %}

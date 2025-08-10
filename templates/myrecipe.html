@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block main %}
+<div class="container">
+  <h1>My Recipes</h1>
+  
+  {% if recipes %}
+    <div class="row g-3">
+      {% for recipe in recipes %}
+        <div class="col-md-4">
+          <div class="card h-100">
+            {% if recipe.image %}
+              <img src="{{ recipe.image.url }}" class="card-img-top" style="height:200px;object-fit:cover;">
+            {% else %}
+              <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height:200px;">
+                <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+              </div>
+            {% endif %}
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title">{{ recipe.title }}</h5>
+              {% if recipe.description %}
+                <p class="card-text text-truncate">{{ recipe.description }}</p>
+              {% endif %}
+              <p class="card-text">
+                <small class="text-muted">
+                  <i class="bi bi-tag"></i> {{ recipe.category.name|default:"No Category" }}
+                </small>
+              </p>
+              <div class="mt-auto">
+                <a href="{% url 'detail_recipe' recipe.pk %}" class="btn btn-sm btn-primary">View</a>
+                <a href="{% url 'edit_recipe' recipe.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                <button class="btn btn-sm btn-danger delete-btn" data-id="{{ recipe.pk }}">Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="text-center py-5">
+      <i class="bi bi-emoji-frown text-muted" style="font-size: 3rem;"></i>
+      <h4 class="mt-3">No recipes yet</h4>
+      <p class="text-muted">Start creating your first recipe!</p>
+      <a href="{% url 'add_recipe' %}" class="btn btn-primary">Add Recipe</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main.js' %}"></script>
+{% endblock extra_js %}

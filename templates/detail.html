@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block main %}
+<div class="container py-5" style="max-width: 700px;">
+  <a href="{% url 'home' %}" class="text-decoration-none mb-4 d-inline-block">&larr; Back to Recipes</a>
+
+  <div class="bg-white rounded shadow-sm p-4">
+    {% if recipe.image %}
+      <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}" class="w-100 rounded mb-4" style="height: 280px; object-fit: cover;">
+    {% endif %}
+
+    <h1 class="mb-3 fw-bold">{{ recipe.title }}</h1>
+
+    <p class="text-muted mb-4">
+      <strong>Category:</strong>
+      {% if recipe.category %}
+        <span class="badge bg-secondary">{{ recipe.category.name }}</span>
+      {% else %}
+        <span>No Category</span>
+      {% endif %}
+      <br>
+      <small>Posted by: <strong>{{ recipe.created_by.username }}</strong></small>
+    </p>
+
+    <section class="mb-4">
+      <h5 class="mb-3 fw-semibold border-bottom pb-1">Ingredients</h5>
+      <ul class="ps-3" style="line-height: 1.6; font-size: 1.1rem;">
+        {% for item in recipe.ingredients.splitlines %}
+          {% if item.strip %}
+            <li>{{ item.strip }}</li>
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section>
+      <h5 class="mb-3 fw-semibold border-bottom pb-1">Instructions</h5>
+      <p style="white-space: pre-line; font-size: 1.1rem; line-height: 1.6;">{{ recipe.instructions }}</p>
+    </section>
+
+    {% if user == recipe.created_by %}
+      <div class="mt-4 d-flex gap-3">
+        <a href="{% url 'edit_recipe' recipe.pk %}" class="btn btn-outline-primary flex-grow-1">Edit</a>
+        
+        <form method="POST" action="{% url 'delete_recipe' recipe.pk %}" class="flex-grow-1">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-danger w-100" onclick="return confirm('Are you sure you want to delete this recipe?');">Delete</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Added View All Recipes Button -->
+  <div class="text-center mt-5">
+    <a href="{% url 'home' %}" class="btn btn-primary btn-lg">View All Recipes</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'main.js' %}"></script>
+<!-- No extra JS needed for delete now -->
+{% endblock %}
